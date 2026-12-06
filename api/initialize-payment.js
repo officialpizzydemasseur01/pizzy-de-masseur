@@ -17,11 +17,11 @@ module.exports=async function handler(req,res){
   if(!name||name.length>100||!["Pizzy","Ebi"].includes(therapist)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>150||!date||!time||!location||location.length>180||!Object.prototype.hasOwnProperty.call(SERVICES,service))return res.status(400).json({success:false,error:"Please complete all required details and choose a listed massage service."});
   const chosen=new Date(date+"T00:00:00Z");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(chosen.getTime())||chosen.toISOString().slice(0,10)!==date||date<new Date().toISOString().slice(0,10))return res.status(400).json({success:false,error:"Please choose a valid date that is not in the past."});
-  const total=SERVICES[service],deposit=Math.ceil(total*DEPOSIT_PERCENT/100);
+  const standardTotal=SERVICES[service],total=therapist==="Pizzy"?Math.round(standardTotal*1.6):standardTotal,deposit=Math.ceil(total*DEPOSIT_PERCENT/100);
   const host=String(req.headers["x-forwarded-host"]||req.headers.host||"").split(",")[0].trim();
   if(!host)return res.status(400).json({success:false,error:"Unable to determine secure checkout address."});
   const origin="https://"+host;
-  const payload={email,amount:deposit*100,currency:"NGN",callback_url:origin+"/payment-success.html",metadata:{client_name:name,therapist,service,service_total_naira:total,deposit_percent:DEPOSIT_PERCENT,preferred_date:date,preferred_time:time,appointment_location:location,additional_notes:notes,custom_fields:[{display_name:"Customer name",variable_name:"customer_name",value:name},{display_name:"Massage service",variable_name:"massage_service",value:service}]}};
+  const payload={email,amount:deposit*100,currency:"NGN",callback_url:origin+"/payment-success.html",metadata:{client_name:name,therapist,service,service_total_naira:total,standard_service_total_naira:standardTotal,therapist_premium_percent:therapist==="Pizzy"?60:0,deposit_percent:DEPOSIT_PERCENT,preferred_date:date,preferred_time:time,appointment_location:location,additional_notes:notes,custom_fields:[{display_name:"Customer name",variable_name:"customer_name",value:name},{display_name:"Massage service",variable_name:"massage_service",value:service}]}};
   const response=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const result=await response.json();
   if(!response.ok||!result.status||!result.data||!result.data.authorization_url)return res.status(502).json({success:false,error:"Paystack could not start checkout. Please try again or contact us on WhatsApp."});
