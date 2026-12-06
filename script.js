@@ -107,10 +107,10 @@ document.querySelectorAll("[data-select-therapist]").forEach(link=>link.addEvent
  const form=document.getElementById("wa-chat-form");
  const openChat=()=>{panel.classList.add("is-open");panel.setAttribute("aria-hidden","false");launcher.setAttribute("aria-expanded","true");input.focus();};
  const closeChat=()=>{panel.classList.remove("is-open");panel.setAttribute("aria-hidden","true");launcher.setAttribute("aria-expanded","false");launcher.focus();};
- const send=(message)=>{const text=message.trim()||"Hello Pizzy De Masseur, I would like to make an enquiry.";window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(text)," _blank","noopener,noreferrer");};
+ const send=(message)=>{const text=message.trim()||"Hello Pizzy De Masseur, I would like to make an enquiry.";window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(text),"_blank","noopener,noreferrer");};
  launcher.addEventListener("click",()=>panel.classList.contains("is-open")?closeChat():openChat());
  close.addEventListener("click",closeChat);
- panel.querySelectorAll("[data-wa-topic]").forEach(button=>button.addEventListener("click",()=>send("Hello Pizzy De Masseur, I would like to enquire about "+button.dataset.waTopic+". Please assist me."));
+ panel.querySelectorAll("[data-wa-topic]").forEach(button=>button.addEventListener("click",()=>send("Hello Pizzy De Masseur, I would like to enquire about "+button.dataset.waTopic+". Please assist me.")));
  form.addEventListener("submit",event=>{event.preventDefault();send(input.value);});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel.classList.contains("is-open"))closeChat();});
 })();
