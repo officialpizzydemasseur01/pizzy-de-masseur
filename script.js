@@ -25,7 +25,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
 
 
 /* Paystack deposit checkout. Service prices are checked again by the server. */
-const SERVICE_PRICES={"Swedish Massage":70000,"Deep-Tissue Massage":80000,"Thai Massage":85000,"Yoni Massage":85000,"Lingam Massage":85000,"Erotic Massage":85000,"Nuru Massage":105000,"4 Hands Erotic Massage":140000,"4 Hands Nuru Massage":180000,"4 Hands Yoni Massage":140000,"4 Hands Lingam Massage":130000,"4 Hands Swedish Massage":110000,"4 Hands Deep-Tissue Massage":120000};
+const SERVICE_PRICES={"Swedish Massage":70000,"Deep-Tissue Massage":80000,"Thai Massage":85000,"Yoni Massage":85000,"Lingam Massage":85000,"Erotic Massage":85000,"Nuru Massage":100000,"4 Hands Erotic Massage":150000,"4 Hands Nuru Massage":180000,"4 Hands Yoni Massage":150000,"4 Hands Lingam Massage":150000,"4 Hands Swedish Massage":130000,"4 Hands Deep-Tissue Massage":140000};
 const appointmentForm=document.getElementById("appointment-form");
 const appointmentDate=document.getElementById("appointment-date");
 const depositPreview=document.getElementById("deposit-preview");
