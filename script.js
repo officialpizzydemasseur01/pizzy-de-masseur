@@ -45,11 +45,33 @@ function updateDepositPreview(){
  depositPreview.append(totalLine,deposit,balance);
 }
 if(appointmentDate){const now=new Date();appointmentDate.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+
+const paymentChoices=[...document.querySelectorAll('input[name="paymentMethod"]')];
+const bankDetails=document.getElementById("bank-transfer-details");
+const paymentInstructions=document.getElementById("payment-instructions");
+function updatePaymentMethod(){
+ const bank=paymentChoices.some(choice=>choice.checked&&choice.value==="bank");
+ if(bankDetails)bankDetails.hidden=!bank;
+ if(payButton)payButton.innerHTML=bank?'I have transferred — continue to WhatsApp <b>↗</b>':'Pay 30% deposit securely <b>↗</b>';
+ if(paymentInstructions)paymentInstructions.textContent=bank?'Transfer the 30% deposit to the Moniepoint account shown above, then continue to WhatsApp and send your receipt. Your appointment is pending until payment is checked and availability is confirmed.':'You will be redirected to Paystack secure checkout. Your appointment is not confirmed until payment is verified and our team confirms availability. The remaining 70% is payable by arrangement.';
+}
+paymentChoices.forEach(choice=>choice.addEventListener("change",updatePaymentMethod));
+updatePaymentMethod();
+
 if(serviceSelect)serviceSelect.addEventListener("change",updateDepositPreview);
 updateDepositPreview();
 if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
  event.preventDefault();
  if(!appointmentForm.reportValidity())return;
+ const method=paymentChoices.find(choice=>choice.checked)?.value||"paystack";
+ if(method==="bank"){
+  const values=new FormData(appointmentForm);
+  const service=(values.get("service")||"").split(" — ₦")[0];
+  const total=SERVICE_PRICES[service],deposit=total?Math.ceil(total*.30):0;
+  const message="Hello Pizzy De Masseur, I have made / would like to confirm a bank transfer for my booking deposit.\nName: "+values.get("clientName")+"\nTherapist: "+values.get("therapist")+"\nService: "+service+"\nService price: "+naira(total)+"\nDeposit: "+naira(deposit)+"\nPreferred date: "+values.get("date")+"\nPreferred time: "+values.get("time")+"\nLocation: "+values.get("location")+"\nPlease find my transfer receipt attached.\nAccount: Pizzy De Masseur, Moniepoint MFB, 8095217988.";
+  window.location.assign("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message));
+  return;
+ }
  if(paymentError){paymentError.hidden=true;paymentError.textContent="";}
  if(payButton){payButton.disabled=true;payButton.textContent="Connecting to secure checkout…";}
  const values=new FormData(appointmentForm);
