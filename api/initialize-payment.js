@@ -14,7 +14,7 @@ module.exports=async function handler(req,res){
  try{
   const body=typeof req.body==="string"?JSON.parse(req.body):(req.body||{});
   const name=String(body.clientName||"").trim(),therapist=String(body.therapist||"").trim(),email=String(body.email||"").trim().toLowerCase(),service=String(body.service||"").trim(),date=String(body.date||"").trim(),time=String(body.time||"").trim(),location=String(body.location||"").trim(),notes=String(body.notes||"").trim().slice(0,500);
-  if(!name||name.length>100||!["Pizzy","Ebi"].includes(therapist)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>150||!date||!time||!location||location.length>180||!Object.prototype.hasOwnProperty.call(SERVICES,service))return res.status(400).json({success:false,error:"Please complete all required details and choose a listed massage service."});
+  if(!name||name.length>100||!["Pizzy","Ebi","Mark","James"].includes(therapist)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>150||!date||!time||!location||location.length>180||!Object.prototype.hasOwnProperty.call(SERVICES,service))return res.status(400).json({success:false,error:"Please complete all required details and choose a listed massage service."});
   const chosen=new Date(date+"T00:00:00Z");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(chosen.getTime())||chosen.toISOString().slice(0,10)!==date||date<new Date().toISOString().slice(0,10))return res.status(400).json({success:false,error:"Please choose a valid date that is not in the past."});
   const standardTotal=SERVICES[service],total=therapist==="Pizzy"?Math.round(standardTotal*1.6):standardTotal,deposit=Math.ceil(total*DEPOSIT_PERCENT/100);
