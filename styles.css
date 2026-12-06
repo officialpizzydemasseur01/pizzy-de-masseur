@@ -22,3 +22,20 @@
 
 /* Pizzy exclusive premium therapist treatment */
 .premium-therapist-badge{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:7px 10px;background:#f4ead7;border:1px solid #c6a66a;color:#765321;font-size:8px;font-weight:700;letter-spacing:1.1px;line-height:1.4}.therapist-select.premium-select{background:#8b672e;color:#fff}.therapist-select.premium-select b{color:#fff}.premium-select:hover{background:#6e4d20}
+
+/* WhatsApp-powered concierge chat widget */
+.wa-chat-launcher{position:fixed;z-index:80;right:23px;bottom:22px;display:flex;align-items:center;gap:10px;padding:12px 17px;border:1px solid var(--gold);border-radius:30px;background:#167b50;color:#fff;box-shadow:0 8px 28px #0004;font:600 11px var(--sans);letter-spacing:.3px;cursor:pointer}
+.wa-launch-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid #ffffff80;border-radius:50%;font-size:17px}
+.wa-chat-panel{position:fixed;z-index:79;right:23px;bottom:86px;width:min(360px,calc(100vw - 30px));background:#fffdfa;border:1px solid #d9c9bd;box-shadow:0 18px 55px #16050d40;opacity:0;visibility:hidden;transform:translateY(12px) scale(.98);transform-origin:bottom right;transition:opacity .2s,transform .2s,visibility .2s;color:var(--ink)}
+.wa-chat-panel.is-open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.wa-chat-head{display:flex;align-items:center;gap:11px;padding:17px;background:#210914;color:white}
+.wa-chat-avatar{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--gold);border-radius:50%;font:italic 17px var(--serif);color:var(--gold)}
+.wa-chat-head strong,.wa-chat-head small{display:block}.wa-chat-head strong{font:600 17px var(--serif)}.wa-chat-head small{margin-top:4px;color:#d9c8ce;font-size:9px}.wa-chat-head small span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:#55ce8d}
+.wa-chat-close{margin-left:auto;border:0;background:transparent;color:white;font-size:25px;cursor:pointer}
+.wa-chat-body{padding:18px}.wa-chat-greeting{padding:13px 14px;margin:0 0 17px;background:#f2eee8;border-radius:2px 12px 12px 12px;font-size:12px;line-height:1.8;color:#45333a}
+.wa-chat-prompt{font-size:8px;letter-spacing:1.5px;color:#947b80;font-weight:700}
+.wa-chat-quick{display:grid;gap:8px;margin-top:10px}.wa-chat-quick button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:11px 12px;background:#fff;border:1px solid #e7ddd6;color:var(--wine);font:600 10px var(--sans);cursor:pointer}.wa-chat-quick button:hover{border-color:var(--gold);background:#faf5ee}.wa-chat-quick button span{color:#9b753d}
+.wa-chat-compose{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #eee4dc}.wa-chat-compose input{min-width:0;flex:1;border:1px solid #ded3cc;padding:11px;font:11px var(--sans);outline-color:var(--gold)}.wa-chat-compose button{width:40px;border:0;background:#167b50;color:white;font-size:17px;cursor:pointer}
+.wa-chat-footnote{text-align:center;margin:0;padding:0 12px 12px;color:#8e7c80;font-size:8px}.wa-chat-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:480px){.wa-chat-launcher{right:14px;bottom:14px;padding:10px 14px}.wa-chat-panel{right:14px;bottom:76px}}
+@media(prefers-reduced-motion:reduce){.wa-chat-panel{transition:none}}
