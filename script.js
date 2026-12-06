@@ -22,3 +22,20 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){const v=h
 // Subtle reveal-on-scroll transitions inspired by the reference site's editorial pacing.
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 document.getElementById('year').textContent=new Date().getFullYear();
+
+/* Direct appointment requests: the form prepares a WhatsApp message; no booking is confirmed until staff reply. */
+const appointmentForm=document.getElementById('appointment-form');
+const appointmentDate=document.getElementById('appointment-date');
+if(appointmentDate){const now=new Date();const localToday=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);appointmentDate.min=localToday;}
+if(appointmentForm){appointmentForm.addEventListener('submit',event=>{event.preventDefault();if(!appointmentForm.reportValidity())return;const values=new FormData(appointmentForm);const message=[
+  'Hello Pizzy De Masseur, I would like to request an appointment.',
+  'Name: '+values.get('clientName'),
+  'Service: '+values.get('service'),
+  'Preferred date: '+values.get('date'),
+  'Preferred time: '+values.get('time'),
+  'Location: '+values.get('location'),
+  values.get('notes')?'Additional notes: '+values.get('notes'):'',
+  'Please confirm availability and the final booking details. Thank you.'
+].filter(Boolean).join('\n');window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');});}
+document.querySelectorAll('[data-feedback]').forEach(link=>{link.href='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('Hello Pizzy De Masseur, I would like to share feedback about my experience.');link.target='_blank';link.rel='noopener noreferrer';});
+document.querySelectorAll('[data-membership]').forEach(link=>{const tier=link.getAttribute('data-membership');link.href='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('Hello Pizzy De Masseur, I would like to enquire about the '+tier+' VIP membership. Please share the current membership details and fees.');link.target='_blank';link.rel='noopener noreferrer';});
