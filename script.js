@@ -53,7 +53,7 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
  if(paymentError){paymentError.hidden=true;paymentError.textContent="";}
  if(payButton){payButton.disabled=true;payButton.textContent="Connecting to secure checkout…";}
  const values=new FormData(appointmentForm);
- const payload={clientName:values.get("clientName"),email:values.get("email"),service:(values.get("service")||"").split(" — ₦")[0],date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes")};
+ const payload={clientName:values.get("clientName"),email:values.get("email"),service:(values.get("service")||"").split(" — ₦")[0],date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes"),therapist:values.get("therapist")};
  try{
   const response=await fetch("/api/initialize-payment",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
   const result=await response.json();
@@ -66,3 +66,5 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
 });
 document.querySelectorAll("[data-feedback]").forEach(link=>{link.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello Pizzy De Masseur, I would like to share feedback about my experience.");link.target="_blank";link.rel="noopener noreferrer";});
 document.querySelectorAll("[data-membership]").forEach(link=>{const tier=link.getAttribute("data-membership");link.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello Pizzy De Masseur, I would like to enquire about the "+tier+" VIP membership. Please share the current membership details and fees.");link.target="_blank";link.rel="noopener noreferrer";});
+
+document.querySelectorAll("[data-select-therapist]").forEach(link=>link.addEventListener("click",()=>{const select=document.querySelector('[name="therapist"]');if(select)select.value=link.getAttribute("data-select-therapist");}));
