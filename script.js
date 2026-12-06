@@ -23,19 +23,46 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){const v=h
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 document.getElementById('year').textContent=new Date().getFullYear();
 
-/* Direct appointment requests: the form prepares a WhatsApp message; no booking is confirmed until staff reply. */
-const appointmentForm=document.getElementById('appointment-form');
-const appointmentDate=document.getElementById('appointment-date');
-if(appointmentDate){const now=new Date();const localToday=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);appointmentDate.min=localToday;}
-if(appointmentForm){appointmentForm.addEventListener('submit',event=>{event.preventDefault();if(!appointmentForm.reportValidity())return;const values=new FormData(appointmentForm);const message=[
-  'Hello Pizzy De Masseur, I would like to request an appointment.',
-  'Name: '+values.get('clientName'),
-  'Service: '+values.get('service'),
-  'Preferred date: '+values.get('date'),
-  'Preferred time: '+values.get('time'),
-  'Location: '+values.get('location'),
-  values.get('notes')?'Additional notes: '+values.get('notes'):'',
-  'Please confirm availability and the final booking details. Thank you.'
-].filter(Boolean).join('\n');window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');});}
-document.querySelectorAll('[data-feedback]').forEach(link=>{link.href='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('Hello Pizzy De Masseur, I would like to share feedback about my experience.');link.target='_blank';link.rel='noopener noreferrer';});
-document.querySelectorAll('[data-membership]').forEach(link=>{const tier=link.getAttribute('data-membership');link.href='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent('Hello Pizzy De Masseur, I would like to enquire about the '+tier+' VIP membership. Please share the current membership details and fees.');link.target='_blank';link.rel='noopener noreferrer';});
+
+/* Paystack deposit checkout. Service prices are checked again by the server. */
+const SERVICE_PRICES={"Swedish Massage":70000,"Deep-Tissue Massage":80000,"Thai Massage":85000,"Yoni Massage":85000,"Lingam Massage":85000,"Erotic Massage":85000,"Nuru Massage":105000,"4 Hands Erotic Massage":140000,"4 Hands Nuru Massage":180000,"4 Hands Yoni Massage":140000,"4 Hands Lingam Massage":130000,"4 Hands Swedish Massage":110000,"4 Hands Deep-Tissue Massage":120000};
+const appointmentForm=document.getElementById("appointment-form");
+const appointmentDate=document.getElementById("appointment-date");
+const depositPreview=document.getElementById("deposit-preview");
+const paymentError=document.getElementById("payment-error");
+const payButton=document.getElementById("pay-deposit-button");
+const serviceSelect=appointmentForm&&appointmentForm.querySelector('[name="service"]');
+const naira=value=>"₦"+Number(value).toLocaleString("en-NG");
+function updateDepositPreview(){
+ if(!serviceSelect||!depositPreview)return;
+ const service=(serviceSelect.value||"").split(" — ₦")[0];
+ const total=SERVICE_PRICES[service];
+ depositPreview.textContent="";
+ if(!total){depositPreview.textContent="Choose a massage to see your 30% deposit.";return;}
+ const totalLine=document.createElement("span");totalLine.textContent="Service price: "+naira(total);
+ const deposit=document.createElement("strong");deposit.textContent="Deposit due now: "+naira(Math.ceil(total*.30));
+ const balance=document.createElement("span");balance.textContent="30% deposit · Remaining balance: "+naira(total-Math.ceil(total*.30));
+ depositPreview.append(totalLine,deposit,balance);
+}
+if(appointmentDate){const now=new Date();appointmentDate.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+if(serviceSelect)serviceSelect.addEventListener("change",updateDepositPreview);
+updateDepositPreview();
+if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!appointmentForm.reportValidity())return;
+ if(paymentError){paymentError.hidden=true;paymentError.textContent="";}
+ if(payButton){payButton.disabled=true;payButton.textContent="Connecting to secure checkout…";}
+ const values=new FormData(appointmentForm);
+ const payload={clientName:values.get("clientName"),email:values.get("email"),service:(values.get("service")||"").split(" — ₦")[0],date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes")};
+ try{
+  const response=await fetch("/api/initialize-payment",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
+  const result=await response.json();
+  if(!response.ok||!result.success||!result.authorization_url)throw new Error(result.error||"We could not start secure checkout.");
+  window.location.assign(result.authorization_url);
+ }catch(error){
+  if(paymentError){paymentError.textContent=error.message||"Checkout is unavailable. Please contact us on WhatsApp.";paymentError.hidden=false;}
+  if(payButton){payButton.disabled=false;payButton.innerHTML='Pay 30% deposit securely <b>↗</b>';}
+ }
+});
+document.querySelectorAll("[data-feedback]").forEach(link=>{link.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello Pizzy De Masseur, I would like to share feedback about my experience.");link.target="_blank";link.rel="noopener noreferrer";});
+document.querySelectorAll("[data-membership]").forEach(link=>{const tier=link.getAttribute("data-membership");link.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello Pizzy De Masseur, I would like to enquire about the "+tier+" VIP membership. Please share the current membership details and fees.");link.target="_blank";link.rel="noopener noreferrer";});
