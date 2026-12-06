@@ -3,7 +3,7 @@ const SERVICES = {
   "Swedish Massage":70000,"Deep-Tissue Massage":80000,"Thai Massage":85000,
   "Yoni Massage":85000,"Lingam Massage":85000,"Erotic Massage":85000,"Nuru Massage":105000,
   "4 Hands Erotic Massage":140000,"4 Hands Nuru Massage":180000,"4 Hands Yoni Massage":140000,
-  "4 Hands Lingam Massage":120000,"4 Hands Swedish Massage":110000,"4 Hands Deep-Tissue Massage":120000
+  "4 Hands Lingam Massage":130000,"4 Hands Swedish Massage":110000,"4 Hands Deep-Tissue Massage":120000
 };
 const DEPOSIT_PERCENT=30;
 module.exports=async function handler(req,res){
