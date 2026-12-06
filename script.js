@@ -32,11 +32,15 @@ const depositPreview=document.getElementById("deposit-preview");
 const paymentError=document.getElementById("payment-error");
 const payButton=document.getElementById("pay-deposit-button");
 const serviceSelect=appointmentForm&&appointmentForm.querySelector('[name="service"]');
+const therapistSelect=appointmentForm&&appointmentForm.querySelector('[name="therapist"]');
+const STANDARD_PRICES=SERVICE_PRICES;
+function selectedServicePrice(service){const base=STANDARD_PRICES[service];return base?(therapistSelect&&therapistSelect.value==="Pizzy"?Math.round(base*1.6):base):0;}
+function updateServiceOptionPrices(){if(!serviceSelect)return;[...serviceSelect.options].forEach(option=>{const service=(option.value||"").split(" — ₦")[0];const base=STANDARD_PRICES[service];if(!base)return;const price=selectedServicePrice(service);option.textContent=service+" — "+naira(price);option.value=service+" — ₦"+price.toLocaleString("en-NG");});}
 const naira=value=>"₦"+Number(value).toLocaleString("en-NG");
 function updateDepositPreview(){
  if(!serviceSelect||!depositPreview)return;
  const service=(serviceSelect.value||"").split(" — ₦")[0];
- const total=SERVICE_PRICES[service];
+ const total=selectedServicePrice(service);
  depositPreview.textContent="";
  if(!total){depositPreview.textContent="Choose a massage to see your 30% deposit.";return;}
  const totalLine=document.createElement("span");totalLine.textContent="Service price: "+naira(total);
@@ -59,6 +63,8 @@ paymentChoices.forEach(choice=>choice.addEventListener("change",updatePaymentMet
 updatePaymentMethod();
 
 if(serviceSelect)serviceSelect.addEventListener("change",updateDepositPreview);
+if(therapistSelect)therapistSelect.addEventListener("change",()=>{updateServiceOptionPrices();updateDepositPreview();});
+updateServiceOptionPrices();
 updateDepositPreview();
 if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
  event.preventDefault();
@@ -67,7 +73,7 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
  if(method==="bank"){
   const values=new FormData(appointmentForm);
   const service=(values.get("service")||"").split(" — ₦")[0];
-  const total=SERVICE_PRICES[service],deposit=total?Math.ceil(total*.30):0;
+  const total=selectedServicePrice(service),deposit=total?Math.ceil(total*.30):0;
   const message="Hello Pizzy De Masseur, I have made / would like to confirm a bank transfer for my booking deposit.\nName: "+values.get("clientName")+"\nTherapist: "+values.get("therapist")+"\nService: "+service+"\nService price: "+naira(total)+"\nDeposit: "+naira(deposit)+"\nPreferred date: "+values.get("date")+"\nPreferred time: "+values.get("time")+"\nLocation: "+values.get("location")+"\nPlease find my transfer receipt attached.\nAccount: Pizzy De Masseur, Moniepoint MFB, 8095217988.";
   window.location.assign("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message));
   return;
@@ -89,4 +95,4 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
 document.querySelectorAll("[data-feedback]").forEach(link=>{link.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello Pizzy De Masseur, I would like to share feedback about my experience.");link.target="_blank";link.rel="noopener noreferrer";});
 document.querySelectorAll("[data-membership]").forEach(link=>{const tier=link.getAttribute("data-membership");link.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello Pizzy De Masseur, I would like to enquire about the "+tier+" VIP membership. Please share the current membership details and fees.");link.target="_blank";link.rel="noopener noreferrer";});
 
-document.querySelectorAll("[data-select-therapist]").forEach(link=>link.addEventListener("click",()=>{const select=document.querySelector('[name="therapist"]');if(select)select.value=link.getAttribute("data-select-therapist");}));
+document.querySelectorAll("[data-select-therapist]").forEach(link=>link.addEventListener("click",()=>{const select=document.querySelector('[name="therapist"]');if(select){select.value=link.getAttribute("data-select-therapist");select.dispatchEvent(new Event("change"));}}));
