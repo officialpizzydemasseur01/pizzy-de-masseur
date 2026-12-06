@@ -39,3 +39,6 @@
 .wa-chat-footnote{text-align:center;margin:0;padding:0 12px 12px;color:#8e7c80;font-size:8px}.wa-chat-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:480px){.wa-chat-launcher{right:14px;bottom:14px;padding:10px 14px}.wa-chat-panel{right:14px;bottom:76px}}
 @media(prefers-reduced-motion:reduce){.wa-chat-panel{transition:none}}
+
+/* Keep therapist portraits at their original proportions, including Confidence's portrait. */
+.therapist-photo img{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center center!important;transform:none!important;}
