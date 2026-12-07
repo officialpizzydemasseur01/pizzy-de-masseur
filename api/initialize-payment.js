@@ -7,6 +7,7 @@ const SERVICES = {
 };
 const DEPOSIT_PERCENT=30;
 const CONFIG_ID=process.env.PIZZY_ANNOUNCEMENTS_EDGE_CONFIG_ID,TOKEN=process.env.VERCEL_API_TOKEN,TEAM="team_Ud4eedSc6LNBTh5ZRRfpqwAC";
+async function checkAvailability(item){const url="https://api.vercel.com/v1/global-config/"+CONFIG_ID+"/items?teamId="+TEAM;const r=await fetch(url,{headers:{Authorization:"Bearer "+TOKEN,Accept:"application/json"}});if(!r.ok)throw Error("Could not check therapist availability");const rows=await r.json(),data=Object.fromEntries(rows.map(x=>[x.key,x.value])),list=Array.isArray(data.bookings)?data.bookings:[],active=["awaiting_deposit","awaiting_transfer_verification","payment_verified","confirmed"];return list.some(b=>b.therapist===item.therapist&&b.date===item.date&&b.time===item.time&&active.includes(b.status));}
 async function saveBooking(item){const url="https://api.vercel.com/v1/global-config/"+CONFIG_ID+"/items?teamId="+TEAM,h={Authorization:"Bearer "+TOKEN,Accept:"application/json"};const r=await fetch(url,{headers:h});if(!r.ok)throw Error("Booking storage read failed");const rows=await r.json(),data=Object.fromEntries(rows.map(x=>[x.key,x.value])),list=Array.isArray(data.bookings)?data.bookings:[];list.unshift(item);const w=await fetch(url,{method:"PATCH",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify({items:[{operation:"upsert",key:"bookings",value:list.slice(0,500)}]})});if(!w.ok)throw Error("Booking storage write failed");}
 module.exports=async function handler(req,res){
  res.setHeader("Cache-Control","no-store");
@@ -20,6 +21,7 @@ module.exports=async function handler(req,res){
   const chosen=new Date(date+"T00:00:00Z");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(chosen.getTime())||chosen.toISOString().slice(0,10)!==date||date<new Date().toISOString().slice(0,10))return res.status(400).json({success:false,error:"Please choose a valid date that is not in the past."});
   const standardTotal=SERVICES[service],total=therapist==="Pizzy"?Math.round(standardTotal*1.6):standardTotal,deposit=Math.ceil(total*DEPOSIT_PERCENT/100);
+  if(CONFIG_ID&&TOKEN&&await checkAvailability({therapist,date,time}))return res.status(409).json({success:false,error:"This therapist already has a booking request for that date and time. Please choose another slot or therapist."});
   const host=String(req.headers["x-forwarded-host"]||req.headers.host||"").split(",")[0].trim();
   if(!host)return res.status(400).json({success:false,error:"Unable to determine secure checkout address."});
   const origin="https://"+host;
