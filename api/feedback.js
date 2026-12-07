@@ -17,7 +17,7 @@ export default async function handler(req,res){
  const cleanName=String(name||"").trim().slice(0,80),cleanCategory=String(category||"").trim(),cleanMessage=String(message||"").trim(),score=Number(rating);
  const categories=["Service experience","Therapist feedback","Website suggestion","Complaint or concern","Other"];
  if(!categories.includes(cleanCategory)||!Number.isInteger(score)||score<1||score>5||cleanMessage.length<8||cleanMessage.length>1500)return res.status(400).json({error:"Please complete the feedback category, rating and message."});
- const item={id:"fb-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:cleanName||"Anonymous",category:cleanCategory,rating:score,message:cleanMessage,contactPermission:req.body.permission==="yes",submittedAt:new Date().toISOString()};
+ const item={id:"fb-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:cleanName||"Anonymous",category:cleanCategory,rating:score,message:cleanMessage,contactPermission:req.body.permission==="yes",publishPermission:req.body.publishPermission==="yes"&&["Service experience","Therapist feedback"].includes(cleanCategory),submittedAt:new Date().toISOString()};
  try{
   const data=await readItems(),items=Array.isArray(data.feedback)?data.feedback:[];
   const saved=[item,...items].slice(0,300);
