@@ -42,3 +42,17 @@
 
 /* Keep therapist portraits at their original proportions, including Confidence's portrait. */
 .therapist-photo img{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center center!important;transform:none!important;}
+
+/* News and announcements */
+.announcements{background:#f7f2ed;color:#26151b;padding:100px max(6vw,24px)}
+.announcements .section-head{max-width:760px;margin:0 auto 42px;text-align:center}
+.announcement-list{max-width:1120px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.announcement-card,.announcement-empty{background:#fff;border:1px solid #e9ddd4;padding:28px;min-height:220px;box-shadow:0 12px 32px #2b11100a}
+.announcement-card.is-featured{border-color:#b9945d;box-shadow:0 12px 34px #9b753d20}
+.announcement-tag{display:inline-block;font:700 9px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#9b753d;margin-bottom:16px}
+.announcement-card h3,.announcement-empty h3{font:500 28px/1.1 var(--serif);margin:0 0 12px}
+.announcement-card p,.announcement-empty p{font:13px/1.7 var(--sans);color:#6e5c5c}
+.announcement-meta{font:10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#9a8580;margin:18px 0}
+.announcement-action{display:inline-block;color:#8b642d;font:700 10px var(--sans);letter-spacing:.1em;text-decoration:none;text-transform:uppercase;border-bottom:1px solid #b9945d;padding-bottom:5px}
+.footer-admin-link{display:block;text-align:center;color:#a28d8a;font:10px var(--sans);padding:12px;text-decoration:none}
+@media(max-width:760px){.announcement-list{grid-template-columns:1fr}.announcements{padding:72px 22px}}
