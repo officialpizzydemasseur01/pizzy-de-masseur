@@ -6,6 +6,8 @@ const SERVICES = {
   "4 Hands Lingam Massage":150000,"4 Hands Swedish Massage":130000,"4 Hands Deep-Tissue Massage":140000,"Cuddle Therapy":150000
 };
 const DEPOSIT_PERCENT=30;
+const CONFIG_ID=process.env.PIZZY_ANNOUNCEMENTS_EDGE_CONFIG_ID,TOKEN=process.env.VERCEL_API_TOKEN,TEAM="team_Ud4eedSc6LNBTh5ZRRfpqwAC";
+async function saveBooking(item){const url="https://api.vercel.com/v1/global-config/"+CONFIG_ID+"/items?teamId="+TEAM,h={Authorization:"Bearer "+TOKEN,Accept:"application/json"};const r=await fetch(url,{headers:h});if(!r.ok)throw Error("Booking storage read failed");const rows=await r.json(),data=Object.fromEntries(rows.map(x=>[x.key,x.value])),list=Array.isArray(data.bookings)?data.bookings:[];list.unshift(item);const w=await fetch(url,{method:"PATCH",headers:{...h,"Content-Type":"application/json"},body:JSON.stringify({items:[{operation:"upsert",key:"bookings",value:list.slice(0,500)}]})});if(!w.ok)throw Error("Booking storage write failed");}
 module.exports=async function handler(req,res){
  res.setHeader("Cache-Control","no-store");
  if(req.method!=="POST")return res.status(405).json({success:false,error:"Method not allowed."});
@@ -25,6 +27,7 @@ module.exports=async function handler(req,res){
   const response=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const result=await response.json();
   if(!response.ok||!result.status||!result.data||!result.data.authorization_url)return res.status(502).json({success:false,error:"Paystack could not start checkout. Please try again or contact us on WhatsApp."});
+  if(CONFIG_ID&&TOKEN){await saveBooking({reference:result.data.reference,clientName:name,email,therapist,service,date,time,location,notes,total,deposit,paymentMethod:"paystack",status:"awaiting_deposit",createdAt:new Date().toISOString(),adminNote:""});}
   return res.status(200).json({success:true,authorization_url:result.data.authorization_url,reference:result.data.reference,amount_naira:deposit,deposit_percent:DEPOSIT_PERCENT});
  }catch(error){return res.status(400).json({success:false,error:"We could not process this booking request. Please check your details and try again."});}
 };
