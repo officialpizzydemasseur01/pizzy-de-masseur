@@ -61,3 +61,17 @@
 /* Private client feedback form */
 .feedback-form{max-width:850px;margin:auto;background:#fffdfa;border:1px solid #e8ddd6;padding:34px 38px}.feedback-fields{display:grid;grid-template-columns:1fr 1fr;gap:17px}.feedback-fields label{display:flex;flex-direction:column;gap:7px;color:var(--wine);font:600 10px var(--sans)}.feedback-fields label span{display:inline;color:var(--muted);font-weight:400}.feedback-fields input,.feedback-fields select,.feedback-fields textarea{width:100%;padding:12px;border:1px solid #dfd3cc;background:white;color:var(--ink);font:12px var(--sans);border-radius:0}.feedback-fields textarea{resize:vertical}.feedback-wide{grid-column:1/-1}.feedback-consent{display:flex;align-items:flex-start;gap:9px;margin:17px 0;color:var(--muted);font:10px/1.7 var(--sans)}.feedback-consent input{margin-top:2px}.feedback-submit{cursor:pointer;border:0}.feedback-submit:disabled{opacity:.6;cursor:wait}.feedback-status{font:10px/1.7 var(--sans);color:var(--muted);margin:12px 0 0}.feedback-status.is-success{color:#26724a}.feedback-status.is-error{color:#9b263a}.feedback-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media(max-width:650px){.feedback-form{padding:22px 18px}.feedback-fields{grid-template-columns:1fr}.feedback-wide{grid-column:auto}}
+
+/* Public client reviews */
+.public-reviews{max-width:1100px;margin:0 auto 55px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.review-summary{grid-column:1/-1;text-align:center;padding:24px;background:#f5f0eb;border:1px solid #e8ddd4;margin-bottom:8px}
+.review-summary strong{display:block;font:500 42px var(--serif);color:var(--wine)}
+.review-summary .review-stars{color:#b58a45;letter-spacing:3px;font-size:20px}
+.review-card{background:#fff;padding:26px;border:1px solid #e9dfd9;box-shadow:0 8px 28px #32101a0a}
+.review-card .review-stars{color:#b58a45;letter-spacing:2px;font-size:16px}
+.review-card blockquote{margin:14px 0;color:#55464a;font:italic 19px/1.6 var(--serif)}
+.review-card .review-author{font:600 10px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--burgundy)}
+.review-card .review-date{font:10px var(--sans);color:#8b7d80;margin-top:5px}
+.reviews-loading,.reviews-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:24px}
+.feedback-invite{margin:30px auto 24px}
+@media(max-width:760px){.public-reviews{grid-template-columns:1fr}.review-summary{grid-column:1}}
