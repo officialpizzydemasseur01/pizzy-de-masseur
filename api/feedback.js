@@ -11,7 +11,7 @@ export default async function handler(req,res){
  if(!categories.includes(cleanCategory)||!Number.isInteger(score)||score<1||score>5||cleanMessage.length<8||cleanMessage.length>1500)return res.status(400).json({error:"Please complete the feedback category, rating and message."});
  const item={id:"fb-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:cleanName||"Anonymous",category:cleanCategory,rating:score,message:cleanMessage,contactPermission:req.body.permission==="yes",submittedAt:new Date().toISOString()};
  try{
-  const read=await fetch("https://edge-config.vercel.com/"+CONFIG_ID+"/items?token="+encodeURIComponent(process.env.PIZZY_ANNOUNCEMENTS_READ_TOKEN||""));
+  const read=await fetch("https://global-config.vercel.com/"+CONFIG_ID+"/items?token="+encodeURIComponent(process.env.PIZZY_ANNOUNCEMENTS_READ_TOKEN||""));
   if(!read.ok)throw new Error("read");
   const data=await read.json(),items=Array.isArray(data.feedback)?data.feedback:[];
   const saved=[item,...items].slice(0,300);
