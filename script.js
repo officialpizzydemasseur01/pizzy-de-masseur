@@ -75,7 +75,12 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
   const service=(values.get("service")||"").split(" — ₦")[0];
   const total=selectedServicePrice(service),deposit=total?Math.ceil(total*.30):0;
   const message="Hello Pizzy De Masseur, I have made / would like to confirm a bank transfer for my booking deposit.\nName: "+values.get("clientName")+"\nTherapist: "+values.get("therapist")+"\nService: "+service+"\nService price: "+naira(total)+"\nDeposit: "+naira(deposit)+"\nPreferred date: "+values.get("date")+"\nPreferred time: "+values.get("time")+"\nLocation: "+values.get("location")+"\nPlease find my transfer receipt attached.\nAccount: Pizzy De Masseur, Moniepoint MFB, 8095217988.";
-  window.location.assign("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message));
+  try{
+   const response=await fetch("/api/create-booking",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({clientName:values.get("clientName"),email:values.get("email"),therapist:values.get("therapist"),service,date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes")})});
+   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"We couldn't save this booking.");
+   message+="\nBooking reference: "+result.reference+"\nDeposit to verify: "+naira(result.amount);
+   window.location.assign("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message));
+  }catch(error){if(paymentError){paymentError.textContent=error.message||"Unable to save booking. Please try again.";paymentError.hidden=false;}}
   return;
  }
  if(paymentError){paymentError.hidden=true;paymentError.textContent="";}
