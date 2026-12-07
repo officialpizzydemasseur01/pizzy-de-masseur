@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /bookings-admin.html
+Disallow: /api/
+
+Sitemap: https://pizzy-de-masseur-z5rd.vercel.app/sitemap.xml
