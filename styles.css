@@ -75,3 +75,8 @@
 .reviews-loading,.reviews-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:24px}
 .feedback-invite{margin:30px auto 24px}
 @media(max-width:760px){.public-reviews{grid-template-columns:1fr}.review-summary{grid-column:1}}
+
+/* Professional standards section */
+.standards{background:#f8f4f0}.standards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;max-width:1120px;margin:38px auto 0;background:#e4d8d0;border:1px solid #e4d8d0}.standard-card{background:#fffdfa;padding:30px 28px;min-height:205px}.standard-number{font-size:9px;letter-spacing:2px;color:var(--red);font-weight:700}.standard-card h3{font:600 25px var(--serif);color:var(--wine);margin:12px 0 7px}.standard-card p{font-size:11px;line-height:1.9;color:var(--muted);margin:0}.standards-note{margin:26px auto 0;text-align:center;font-size:11px;color:var(--muted)}.standards-note a{color:var(--wine);font-weight:700;border-bottom:1px solid var(--gold)}
+@media(max-width:760px){.standards-grid{grid-template-columns:1fr 1fr;margin-top:25px}.standard-card{padding:22px 18px;min-height:190px}.standard-card h3{font-size:22px}}
+@media(max-width:440px){.standards-grid{grid-template-columns:1fr}.standard-card{min-height:0}}
