@@ -16,7 +16,7 @@ export default async function handler(req,res){
  const clean=items.map(a=>({id:String(a.id||""),title:String(a.title||"").slice(0,120),body:String(a.body||"").slice(0,2000),category:String(a.category||"Announcement").slice(0,40),status:a.status==="published"?"published":"draft",featured:!!a.featured,whatsapp:!!a.whatsapp,publishDate:String(a.publishDate||""),expiryDate:String(a.expiryDate||"")}));
  if(clean.some(a=>!a.id||!a.title||!a.body))return res.status(400).json({error:"Each announcement needs a title and message."});
  try{
-  const r=await fetch("https://api.vercel.com/v1/edge-config/"+CONFIG_ID+"/items?teamId="+TEAM_ID,{method:"PATCH",headers:{Authorization:"Bearer "+VERCEL_API_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({items:[{operation:"upsert",key:"announcements",value:clean}]})});
+  const r=await fetch("https://api.vercel.com/v1/global-config/"+CONFIG_ID+"/items?teamId="+TEAM_ID,{method:"PATCH",headers:{Authorization:"Bearer "+VERCEL_API_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({items:[{operation:"upsert",key:"announcements",value:clean}]})});
   if(!r.ok){const t=await r.text();throw new Error(t.slice(0,200));}
   return res.status(200).json({ok:true,announcements:clean});
  }catch(e){return res.status(502).json({error:"Could not save announcements. Check the Vercel API token permissions."});}
