@@ -15,7 +15,7 @@ export default async function handler(req,res){
   if(!read.ok)throw new Error("read");
   const data=await read.json(),items=Array.isArray(data.feedback)?data.feedback:[];
   const saved=[item,...items].slice(0,300);
-  const write=await fetch("https://api.vercel.com/v1/edge-config/"+CONFIG_ID+"/items?teamId="+TEAM_ID,{method:"PATCH",headers:{Authorization:"Bearer "+VERCEL_API_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({items:[{operation:"upsert",key:"feedback",value:saved}]})});
+  const write=await fetch("https://api.vercel.com/v1/global-config/"+CONFIG_ID+"/items?teamId="+TEAM_ID,{method:"PATCH",headers:{Authorization:"Bearer "+VERCEL_API_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({items:[{operation:"upsert",key:"feedback",value:saved}]})});
   if(!write.ok)throw new Error("write");
   return res.status(201).json({ok:true,message:"Thank you. Your feedback has been sent privately to our team."});
  }catch(e){return res.status(502).json({error:"We couldn't send your feedback just now. Please try again shortly."});}
