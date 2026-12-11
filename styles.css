@@ -87,3 +87,21 @@
 
 /* New-announcement popup */
 .announcement-modal[hidden]{display:none!important}.announcement-modal{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:22px}.announcement-modal-backdrop{position:absolute;inset:0;background:rgba(15,4,9,.78);backdrop-filter:blur(5px)}.announcement-modal-card{position:relative;z-index:1;width:min(560px,100%);max-height:min(82vh,720px);overflow:auto;padding:48px 42px 38px;background:var(--paper);border:1px solid var(--gold);box-shadow:0 24px 80px #0006;animation:announcementPop .28s ease-out}.announcement-modal-card h2{font:500 clamp(34px,6vw,48px)/1.05 var(--serif);color:var(--wine);margin:16px 0}.announcement-modal-card>p:not(.eyebrow){font-size:13px;line-height:1.9;color:var(--muted);white-space:pre-line}.announcement-modal-card>small{display:block;color:#927f84;font-size:10px;margin-top:18px}.announcement-modal-close{position:absolute;right:15px;top:12px;border:0;background:transparent;color:var(--wine);font-size:30px;line-height:1;cursor:pointer}.announcement-modal-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:26px}.announcement-modal-actions .btn{cursor:pointer}.announcement-modal-card .eyebrow{margin-bottom:12px}@keyframes announcementPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:520px){.announcement-modal{padding:14px}.announcement-modal-card{padding:42px 24px 28px}.announcement-modal-actions{align-items:stretch;flex-direction:column}.announcement-modal-actions .btn{justify-content:center}}
+
+
+/* Consistent visual polish for the hero, gallery and shared promotional photography. */
+.hero-video,
+#gallery .photo-gallery-grid img,
+#gallery .film video,
+.about-photo > img,
+.experience-card .card-image img,
+.concierge-visual img,
+.booking-bg {
+  filter: contrast(1.08) saturate(1.06) brightness(1.015);
+}
+#gallery .photo-gallery-grid img,
+.about-photo > img,
+.experience-card .card-image img,
+.concierge-visual img {
+  image-rendering: auto;
+}
