@@ -34,7 +34,7 @@ const payButton=document.getElementById("pay-deposit-button");
 const serviceSelect=appointmentForm&&appointmentForm.querySelector('[name="service"]');
 const therapistSelect=appointmentForm&&appointmentForm.querySelector('[name="therapist"]');
 const STANDARD_PRICES=SERVICE_PRICES;
-function selectedServicePrice(service){const base=STANDARD_PRICES[service];return base?(therapistSelect&&therapistSelect.value==="Pizzy"?Math.round(base*1.6):base):0;}
+const HOLIDAY_DISCOUNT=0.15;function holidayPromoActive(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return parts>="2026-12-19"&&parts<="2027-01-05";}function selectedServicePrice(service){const base=STANDARD_PRICES[service];if(!base)return 0;const regular=therapistSelect&&therapistSelect.value==="Pizzy"?Math.round(base*1.6):base;return holidayPromoActive()?Math.round(regular*(1-HOLIDAY_DISCOUNT)):regular;}function selectedRegularPrice(service){const base=STANDARD_PRICES[service];return base?(therapistSelect&&therapistSelect.value==="Pizzy"?Math.round(base*1.6):base):0;}
 function updateServiceOptionPrices(){if(!serviceSelect)return;[...serviceSelect.options].forEach(option=>{const service=(option.value||"").split(" — ₦")[0];const base=STANDARD_PRICES[service];if(!base)return;const price=selectedServicePrice(service);option.textContent=service+" — "+naira(price);option.value=service+" — ₦"+price.toLocaleString("en-NG");});}
 const naira=value=>"₦"+Number(value).toLocaleString("en-NG");
 function updateDepositPreview(){
@@ -43,10 +43,7 @@ function updateDepositPreview(){
  const total=selectedServicePrice(service);
  depositPreview.textContent="";
  if(!total){depositPreview.textContent="Choose a massage to see your 30% deposit.";return;}
- const totalLine=document.createElement("span");totalLine.textContent="Service price: "+naira(total);
- const deposit=document.createElement("strong");deposit.textContent="Deposit due now: "+naira(Math.ceil(total*.30));
- const balance=document.createElement("span");balance.textContent="30% deposit · Remaining balance: "+naira(total-Math.ceil(total*.30));
- depositPreview.append(totalLine,deposit,balance);
+ const regular=selectedRegularPrice(service);const totalLine=document.createElement("span");totalLine.textContent=holidayPromoActive()?"Regular price: "+naira(regular):"Service price: "+naira(total);if(holidayPromoActive()){const saving=document.createElement("span");saving.className="promo-saving";saving.textContent="Holiday discount (15%): −"+naira(regular-total);const discounted=document.createElement("strong");discounted.textContent="Discounted service total: "+naira(total);depositPreview.append(totalLine,saving,discounted);}else depositPreview.append(totalLine);const deposit=document.createElement("strong");deposit.textContent="Deposit due now (30%): "+naira(Math.ceil(total*.30));const balance=document.createElement("span");balance.textContent="Remaining balance: "+naira(total-Math.ceil(total*.30));depositPreview.append(deposit,balance);
 }
 if(appointmentDate){const now=new Date();appointmentDate.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 
@@ -73,8 +70,8 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
  if(method==="bank"){
   const values=new FormData(appointmentForm);
   const service=(values.get("service")||"").split(" — ₦")[0];
-  const total=selectedServicePrice(service),deposit=total?Math.ceil(total*.30):0;
-  const message="Hello Pizzy De Masseur, I have made / would like to confirm a bank transfer for my booking deposit.\nName: "+values.get("clientName")+"\nTherapist: "+values.get("therapist")+"\nService: "+service+"\nService price: "+naira(total)+"\nDeposit: "+naira(deposit)+"\nPreferred date: "+values.get("date")+"\nPreferred time: "+values.get("time")+"\nLocation: "+values.get("location")+"\nPlease find my transfer receipt attached.\nAccount: Pizzy De Masseur, Moniepoint MFB, 8095217988.";
+  const total=selectedServicePrice(service),regular=selectedRegularPrice(service),deposit=total?Math.ceil(total*.30):0;
+  const message="Hello Pizzy De Masseur, I have made / would like to confirm a bank transfer for my booking deposit.\nName: "+values.get("clientName")+"\nTherapist: "+values.get("therapist")+"\nService: "+service+"\nRegular price: "+naira(regular)+"\nHoliday discount: 15%\nDiscounted service total: "+naira(total)+"\nDeposit: "+naira(deposit)+"\nPreferred date: "+values.get("date")+"\nPreferred time: "+values.get("time")+"\nLocation: "+values.get("location")+"\nPlease find my transfer receipt attached.\nAccount: Pizzy De Masseur, Moniepoint MFB, 8095217988.";
   try{
    const response=await fetch("/api/create-booking",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({clientName:values.get("clientName"),phone:values.get("phone"),email:values.get("email"),therapist:values.get("therapist"),service,date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes")})});
    const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"We couldn't save this booking.");
