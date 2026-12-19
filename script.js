@@ -128,3 +128,22 @@ document.querySelectorAll("[data-select-therapist]").forEach(link=>link.addEvent
 
 /* Client policies footer navigation */
 (()=>{const footer=document.querySelector("footer .footer-main");if(!footer)return;const column=document.createElement("div");const heading=document.createElement("h4");heading.textContent="CLIENT INFORMATION";const link=document.createElement("a");link.href="policies.html";link.textContent="Privacy & booking policies";column.append(heading,link);footer.append(column);})();
+
+
+/* Floating homepage banner: holiday offer plus the latest published announcement. */
+(()=>{
+ const bar=document.getElementById("floating-announcement");if(!bar)return;
+ const title=document.getElementById("floating-announcement-title"),message=document.getElementById("floating-announcement-message"),link=document.getElementById("floating-announcement-link"),close=document.getElementById("floating-announcement-close");
+ const lagosDate=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const promoActive=()=>lagosDate()>="2026-12-19"&&lagosDate()<="2027-01-05";
+ const dismissed=()=>{try{return sessionStorage.getItem("pdm-floating-announcement-dismissed")==="1";}catch(_){return false;}};
+ const show=()=>{if(!dismissed())bar.hidden=false;};
+ if(promoActive()){title.textContent="HOLIDAY SPECIAL · 15% OFF";message.textContent="Book directly on our website by 5 January 2027 and save 15% on your massage.";link.textContent="BOOK NOW ↗";link.href="#book";show();}
+ close.addEventListener("click",()=>{bar.hidden=true;try{sessionStorage.setItem("pdm-floating-announcement-dismissed","1");}catch(_){}});
+ fetch("/api/announcements",{headers:{Accept:"application/json"}}).then(r=>{if(!r.ok)throw new Error("Announcements unavailable");return r.json();}).then(data=>{
+  const today=lagosDate();const items=(Array.isArray(data.announcements)?data.announcements:[]).filter(a=>a.status==="published"&&(!a.publishDate||a.publishDate<=today)&&(!a.expiryDate||a.expiryDate>=today)).sort((a,b)=>(b.publishDate||"").localeCompare(a.publishDate||""));
+  const latest=items[0];if(!latest)return;
+  title.textContent=latest.category?String(latest.category).toUpperCase()+" · "+latest.title:String(latest.title);
+  message.textContent=String(latest.body||"");link.textContent="READ MORE ↗";link.href="#announcements";link.removeAttribute("target");show();
+ }).catch(error=>console.warn("Floating announcement could not load",error));
+})();
