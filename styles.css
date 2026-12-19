@@ -112,3 +112,22 @@
 
 /* Floating homepage promotion and news ticker */
 .floating-announcement[hidden]{display:none!important}.floating-announcement{position:fixed;z-index:900;left:50%;bottom:22px;transform:translateX(-50%);width:min(900px,calc(100% - 34px));display:flex;align-items:center;gap:15px;padding:13px 48px 13px 17px;background:rgba(35,8,19,.97);border:1px solid var(--gold);box-shadow:0 12px 38px #16050d55;color:#fff;backdrop-filter:blur(12px);animation:floatNoticeIn .35s ease-out}.floating-announcement-mark{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-size:16px}.floating-announcement-copy{display:flex;flex:1;min-width:0;flex-direction:column;line-height:1.45}.floating-announcement-copy strong{font-size:9px;letter-spacing:1.35px;color:var(--gold)}.floating-announcement-copy span{font-size:11px;color:#f5e9ed}.floating-announcement>a{flex:0 0 auto;padding:9px 13px;background:var(--red);color:#fff;font-size:8px;font-weight:700;letter-spacing:1px}.floating-announcement>a b{color:var(--gold);padding-left:7px}.floating-announcement>button{position:absolute;right:10px;top:7px;border:0;background:transparent;color:#e8d9de;font-size:23px;line-height:1;cursor:pointer}.floating-announcement>button:hover{color:var(--gold)}@keyframes floatNoticeIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}@media(max-width:600px){.floating-announcement{bottom:12px;width:calc(100% - 22px);gap:9px;padding:11px 36px 11px 11px}.floating-announcement-mark{width:25px;height:25px;flex-basis:25px}.floating-announcement-copy strong{font-size:8px}.floating-announcement-copy span{font-size:10px}.floating-announcement>a{padding:9px 10px;font-size:7px;white-space:nowrap}}
+
+
+/* Google Business Profile reviews, kept distinct from website-submitted reviews. */
+.google-reviews-block{max-width:1100px;margin:62px auto 0;padding-top:42px;border-top:1px solid #e5d9d1}
+.google-reviews-heading{margin-bottom:24px}
+.google-reviews-heading h3{font:500 clamp(30px,4vw,42px) var(--serif);color:var(--wine);margin:8px 0}
+.google-reviews-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.google-review-summary{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:20px;background:#f5f0eb;border:1px solid #e8ddd4}
+.google-review-summary strong{font:500 30px var(--serif);color:var(--wine)}
+.google-review-summary .review-stars{color:#b58a45;letter-spacing:2px}
+.google-review-summary small{font-size:10px;color:var(--muted)}
+.google-source-label{font:700 10px var(--sans);letter-spacing:1px;color:#fff;background:#4285f4;border-radius:3px;padding:5px 8px}
+.google-review-card{background:#fff;padding:25px;border:1px solid #e9dfd9;box-shadow:0 8px 28px #32101a0a}
+.google-review-card .review-stars{color:#b58a45;letter-spacing:2px}
+.google-review-card blockquote{margin:14px 0;color:#55464a;font:italic 18px/1.6 var(--serif)}
+.google-review-card .review-author a{color:var(--burgundy);text-decoration:underline;text-underline-offset:3px}
+.google-review-attribution{display:inline-block;margin-top:12px;font:700 10px var(--sans);letter-spacing:.5px;color:var(--wine);text-decoration:underline;text-underline-offset:3px}
+.google-review-source{grid-column:1/-1;text-align:center;color:var(--muted);font-size:10px}
+@media(max-width:760px){.google-reviews-panel{grid-template-columns:1fr}.google-review-summary{grid-column:1}}
