@@ -105,3 +105,6 @@
 .concierge-visual img {
   image-rendering: auto;
 }
+
+/* Holiday booking promotion */
+.holiday-promo{display:flex;flex-direction:column;gap:5px;margin:0 0 18px;padding:16px 18px;background:#351020;border:1px solid var(--gold);color:#fff;text-align:left}.holiday-promo strong{font-size:11px;letter-spacing:1.5px;color:var(--gold)}.holiday-promo span{font:italic 19px/1.35 var(--serif);color:#fff}.holiday-promo small{font-size:9px;color:#d9c5cc;letter-spacing:.4px}.promo-saving{color:#8a263e;font-weight:700}
