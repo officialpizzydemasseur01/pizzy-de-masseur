@@ -122,8 +122,65 @@ document.querySelectorAll("[data-select-therapist]").forEach(link=>link.addEvent
 /* Public news and announcements */
 (async()=>{const host=document.getElementById("announcement-list");if(!host)return;const modal=document.getElementById("announcement-modal");const dateLabel=value=>{if(!value)return "";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?"":d.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"});};const closeModal=()=>{if(!modal)return;modal.hidden=true;modal.setAttribute("aria-hidden","true");};if(modal){modal.querySelectorAll("[data-announcement-close]").forEach(button=>button.addEventListener("click",closeModal));document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)closeModal();});}try{const response=await fetch("/api/announcements",{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("Unable to load announcements");const data=await response.json();const now=new Date().toISOString().slice(0,10);const items=(data.announcements||[]).filter(a=>a.status==="published"&&(!a.publishDate||a.publishDate<=now)&&(!a.expiryDate||a.expiryDate>=now)).sort((a,b)=>String(b.publishDate||"").localeCompare(String(a.publishDate||""))||Number(!!b.featured)-Number(!!a.featured));if(!items.length)return;host.innerHTML=items.map(a=>{const card=document.createElement("article");card.className="announcement-card"+(a.featured?" is-featured":"");const tag=document.createElement("span");tag.className="announcement-tag";tag.textContent=a.category||"Announcement";const title=document.createElement("h3");title.textContent=a.title||"";const body=document.createElement("p");body.textContent=a.body||"";const meta=document.createElement("div");meta.className="announcement-meta";meta.textContent=dateLabel(a.publishDate);card.append(tag,title,body,meta);if(a.whatsapp){const link=document.createElement("a");link.className="announcement-action";link.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello, I saw your announcement: "+a.title+". Please share more details.");link.target="_blank";link.rel="noopener noreferrer";link.textContent="Enquire on WhatsApp";card.append(link);}return card.outerHTML;}).join("");const latest=items[0];if(modal&&latest&&latest.id){let dismissed=[];try{dismissed=JSON.parse(localStorage.getItem("pdm-dismissed-announcements")||"[]");if(!Array.isArray(dismissed))dismissed=[];}catch(_){dismissed=[];}if(!dismissed.includes(latest.id)){document.getElementById("announcement-modal-category").textContent=latest.category||"Announcement";document.getElementById("announcement-modal-title").textContent=latest.title||"A new update";document.getElementById("announcement-modal-body").textContent=latest.body||"";document.getElementById("announcement-modal-date").textContent=dateLabel(latest.publishDate);const action=document.getElementById("announcement-modal-action");if(latest.whatsapp){action.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello, I saw your announcement: "+latest.title+". Please share more details.");action.hidden=false;}else action.hidden=true;modal.hidden=false;modal.setAttribute("aria-hidden","false");modal.querySelector("[data-announcement-close]").focus();modal.querySelectorAll("[data-announcement-close]").forEach(button=>button.addEventListener("click",()=>{try{localStorage.setItem("pdm-dismissed-announcements",JSON.stringify([...dismissed,latest.id]));}catch(_){}}));}}}catch(error){console.warn("Announcements could not be loaded",error);}})();
 
-/* Public client reviews and ratings */
-(async()=>{const host=document.getElementById("public-reviews");if(!host)return;try{const response=await fetch("/api/reviews",{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("Reviews unavailable");const data=await response.json(),reviews=data.reviews||[];host.innerHTML="";if(!reviews.length){host.innerHTML='<p class="reviews-empty">Be among the first clients to share a public review.</p>';return;}const average=reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length;const summary=document.createElement("div");summary.className="review-summary";const avg=document.createElement("strong");avg.textContent=average.toFixed(1)+" / 5";const stars=document.createElement("div");stars.className="review-stars";stars.textContent="★★★★★";const count=document.createElement("small");count.textContent=reviews.length+" client "+(reviews.length===1?"review":"reviews");summary.append(avg,stars,count);host.append(summary);reviews.forEach(r=>{const card=document.createElement("article");card.className="review-card";const rating=document.createElement("div");rating.className="review-stars";rating.textContent="★".repeat(r.rating)+"☆".repeat(5-r.rating);const quote=document.createElement("blockquote");quote.textContent="“"+r.message+"”";const author=document.createElement("div");author.className="review-author";author.textContent=r.name||"Anonymous";const date=document.createElement("div");date.className="review-date";date.textContent=r.submittedAt?new Date(r.submittedAt).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"";card.append(rating,quote,author,date);host.append(card);});}catch(error){host.innerHTML='<p class="reviews-empty">Client reviews are temporarily unavailable.</p>';console.warn("Reviews could not be loaded",error);}})();
+/* Public client reviews and Google Business Profile reviews */
+(async()=>{
+ const host=document.getElementById("public-reviews");
+ if(host){
+  try{
+   const response=await fetch("/api/reviews",{headers:{Accept:"application/json"}});
+   if(!response.ok)throw new Error("Reviews unavailable");
+   const data=await response.json(),reviews=data.reviews||[];
+   host.innerHTML="";
+   if(!reviews.length){host.innerHTML='<p class="reviews-empty">Be among the first clients to share a public review.</p>';}
+   else{
+    const average=reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length;
+    const summary=document.createElement("div");summary.className="review-summary";
+    const avg=document.createElement("strong");avg.textContent=average.toFixed(1)+" / 5";
+    const stars=document.createElement("div");stars.className="review-stars";stars.textContent="★★★★★";
+    const count=document.createElement("small");count.textContent=reviews.length+" website client "+(reviews.length===1?"review":"reviews");
+    summary.append(avg,stars,count);host.append(summary);
+    reviews.forEach(r=>{
+     const card=document.createElement("article");card.className="review-card";
+     const rating=document.createElement("div");rating.className="review-stars";rating.textContent="★".repeat(r.rating)+"☆".repeat(5-r.rating);
+     const quote=document.createElement("blockquote");quote.textContent="“"+r.message+"”";
+     const author=document.createElement("div");author.className="review-author";author.textContent=r.name||"Anonymous";
+     const date=document.createElement("div");date.className="review-date";date.textContent=r.submittedAt?new Date(r.submittedAt).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"";
+     card.append(rating,quote,author,date);host.append(card);
+    });
+   }
+  }catch(error){host.innerHTML='<p class="reviews-empty">Website client reviews are temporarily unavailable.</p>';console.warn("Client reviews could not be loaded",error);}
+ }
+ const googleHost=document.getElementById("google-reviews-panel");
+ if(!googleHost)return;
+ try{
+  const response=await fetch("/api/google-reviews",{headers:{Accept:"application/json"}});
+  const data=await response.json();
+  if(!response.ok||!data.configured)throw new Error(data.message||"Google reviews are not connected yet.");
+  googleHost.innerHTML="";
+  const summary=document.createElement("div");summary.className="google-review-summary";
+  const score=document.createElement("strong");score.textContent=typeof data.rating==="number"?data.rating.toFixed(1)+" / 5":"Google";
+  const stars=document.createElement("span");stars.className="review-stars";stars.textContent="★★★★★";
+  const count=document.createElement("small");count.textContent=(data.userRatingCount||0)+" Google "+((data.userRatingCount||0)===1?"rating":"ratings");
+  const brand=document.createElement("span");brand.className="google-source-label";brand.textContent="Google";
+  summary.append(score,stars,count,brand);googleHost.append(summary);
+  const reviews=Array.isArray(data.reviews)?data.reviews:[];
+  if(!reviews.length){const empty=document.createElement("p");empty.className="reviews-empty";empty.textContent="No Google review text is available to display yet. You can still share your experience on Google.";googleHost.append(empty);}
+  reviews.forEach(r=>{
+   const card=document.createElement("article");card.className="google-review-card";
+   const rating=document.createElement("div");rating.className="review-stars";const n=Math.max(0,Math.min(5,Number(r.rating)||0));rating.textContent="★".repeat(n)+"☆".repeat(5-n);
+   const quote=document.createElement("blockquote");quote.textContent=r.text||"This reviewer left a rating without written comments.";
+   const author=document.createElement("div");author.className="review-author";
+   const authorLink=document.createElement("a");authorLink.textContent=r.authorName||"Google user";authorLink.href=r.authorUrl||data.googleMapsUri||"https://www.google.com/maps";authorLink.target="_blank";authorLink.rel="noopener noreferrer";author.append(authorLink);
+   const date=document.createElement("div");date.className="review-date";date.textContent=r.publishTime?new Date(r.publishTime).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}):"";
+   const attribution=document.createElement("a");attribution.className="google-review-attribution";attribution.href=r.reviewUrl||data.googleMapsUri||"https://www.google.com/maps";attribution.target="_blank";attribution.rel="noopener noreferrer";attribution.textContent="View on Google";
+   card.append(rating,quote,author,date,attribution);googleHost.append(card);
+  });
+  const source=document.createElement("p");source.className="google-review-source";source.textContent="Reviews supplied by Google. Google may return a limited selection of reviews.";googleHost.append(source);
+ }catch(error){
+  googleHost.innerHTML='<p class="reviews-empty">Google reviews will appear here once the Google Places connection is completed.</p>';
+  console.info("Google reviews are not configured or temporarily unavailable:",error.message);
+ }
+})();
 
 
 /* Client policies footer navigation */
