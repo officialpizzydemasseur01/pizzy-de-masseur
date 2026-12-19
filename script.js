@@ -138,7 +138,7 @@ document.querySelectorAll("[data-select-therapist]").forEach(link=>link.addEvent
  const promoActive=()=>lagosDate()>="2026-12-19"&&lagosDate()<="2027-01-05";
  const dismissed=()=>{try{return sessionStorage.getItem("pdm-floating-announcement-dismissed")==="1";}catch(_){return false;}};
  const show=()=>{if(!dismissed())bar.hidden=false;};
- if(promoActive()){title.textContent="HOLIDAY SPECIAL · 15% OFF";message.textContent="Book directly on our website by 5 January 2027 and save 15% on your massage.";link.textContent="BOOK NOW ↗";link.href="#book";show();}
+ if(promoActive()){title.textContent="HOLIDAY SPECIAL · 15% OFF";message.textContent="From 19 December 2026 to 5 January 2027, book directly on our website and enjoy 15% off your massage.";link.textContent="BOOK NOW ↗";link.href="#book";show();}
  close.addEventListener("click",()=>{bar.hidden=true;try{sessionStorage.setItem("pdm-floating-announcement-dismissed","1");}catch(_){}});
  fetch("/api/announcements",{headers:{Accept:"application/json"}}).then(r=>{if(!r.ok)throw new Error("Announcements unavailable");return r.json();}).then(data=>{
   const today=lagosDate();const items=(Array.isArray(data.announcements)?data.announcements:[]).filter(a=>a.status==="published"&&(!a.publishDate||a.publishDate<=today)&&(!a.expiryDate||a.expiryDate>=today)).sort((a,b)=>(b.publishDate||"").localeCompare(a.publishDate||""));
