@@ -30,6 +30,7 @@ const appointmentForm=document.getElementById("appointment-form");
 const appointmentDate=document.getElementById("appointment-date");
 const depositPreview=document.getElementById("deposit-preview");
 const paymentError=document.getElementById("payment-error");
+function readableError(value,fallback){if(value instanceof Error&&value.message)return value.message;if(typeof value==="string"&&value.trim())return value;if(value&&typeof value==="object"){if(typeof value.message==="string"&&value.message)return value.message;if(typeof value.error==="string"&&value.error)return value.error;if(typeof value.error_description==="string"&&value.error_description)return value.error_description;if(typeof value.details==="string"&&value.details)return value.details;try{return JSON.stringify(value)}catch(_){}}return fallback;}
 const payButton=document.getElementById("pay-deposit-button");
 const serviceSelect=appointmentForm&&appointmentForm.querySelector('[name="service"]');
 const therapistSelect=appointmentForm&&appointmentForm.querySelector('[name="therapist"]');
@@ -77,7 +78,7 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
    const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"We couldn't save this booking.");
    message+="\nBooking reference: "+result.reference+"\nDeposit to verify: "+naira(result.amount);
    window.location.assign("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message));
-  }catch(error){if(paymentError){paymentError.textContent=error.message||"Unable to save booking. Please try again.";paymentError.hidden=false;}}
+  }catch(error){if(paymentError){paymentError.textContent=readableError(error,"Unable to save booking. Please try again.");paymentError.hidden=false;}}
   return;
  }
  if(paymentError){paymentError.hidden=true;paymentError.textContent="";}
@@ -90,7 +91,7 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
   if(!response.ok||!result.success||!result.authorization_url)throw new Error(result.error||"We could not start secure checkout.");
   window.location.assign(result.authorization_url);
  }catch(error){
-  if(paymentError){paymentError.textContent=error.message||"Checkout is unavailable. Please contact us on WhatsApp.";paymentError.hidden=false;}
+  if(paymentError){paymentError.textContent=readableError(error,"Checkout is unavailable. Please contact us on WhatsApp.");paymentError.hidden=false;}
   if(payButton){payButton.disabled=false;payButton.innerHTML='Pay 30% deposit securely <b>↗</b>';}
  }
 });
