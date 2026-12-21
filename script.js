@@ -76,8 +76,8 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
   try{
    const response=await fetch("/api/create-booking",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({clientName:values.get("clientName"),phone:values.get("phone"),email:values.get("email"),therapist:values.get("therapist"),service,date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes")})});
    const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"We couldn't save this booking.");
-   message+="\nBooking reference: "+result.reference+"\nDeposit to verify: "+naira(result.amount);
-   window.location.assign("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message));
+   messageParts.push("Booking reference: "+result.reference,"Deposit to verify: "+naira(result.amount));
+   window.location.assign("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(messageParts.join("\n")));
   }catch(error){if(paymentError){paymentError.textContent=readableError(error,"Unable to save booking. Please try again.");paymentError.hidden=false;}}
   return;
  }
