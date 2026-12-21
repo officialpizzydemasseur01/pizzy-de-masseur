@@ -19,7 +19,8 @@ async function sendBookingNotification(item){
  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({from:"Pizzy De Masseur Bookings <bookings@mail.pizzydemasseur.com>",to:["officialpizzydemasseur@gmail.com"],subject:"New booking request: "+item.clientName+" — "+item.date,html,text:textBody})});
  if(!response.ok){const detail=await response.text();console.error("[booking-email] Resend error",response.status,detail.slice(0,500));}
 }
-\nmodule.exports=async function handler(req,res){
+
+module.exports=async function handler(req,res){
  res.setHeader("Cache-Control","no-store");
  if(req.method!=="POST")return res.status(405).json({success:false,error:"Method not allowed."});
  const secret=process.env.PAYSTACK_SECRET_KEY;
@@ -27,7 +28,7 @@ async function sendBookingNotification(item){
  try{
   const body=typeof req.body==="string"?JSON.parse(req.body):(req.body||{});
   const name=String(body.clientName||"").trim(),phone=String(body.phone||"").trim(),therapist=String(body.therapist||"").trim(),email=String(body.email||"").trim().toLowerCase(),service=String(body.service||"").trim(),date=String(body.date||"").trim(),time=String(body.time||"").trim(),location=String(body.location||"").trim(),notes=String(body.notes||"").trim().slice(0,500);
-  if(!name||name.length>100||!/^\+?[0-9()\s-]{8,24}$/.test(phone)||!["Pizzy","Ebi","Mark","James","Halima","Confidence","Deola","Joy","Adesewa","Goodness","Mitchel","Debbie","Grace","Henry"].includes(therapist)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>150||!date||!time||!location||location.length>180||!Object.prototype.hasOwnProperty.call(SERVICES,service))return res.status(400).json({success:false,error:"Please complete all required details and choose a listed massage service."});
+  if(!name||name.length>100||!/^\+?[0-9()\s-]{8,24}$/.test(phone)||!["Pizzy","Crème","Mark","James","Halima","Confidence","Deola","Joy","Adesewa","Goodness","Mitchel","Debbie","Grace","Henry","Dasola"].includes(therapist)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>150||!date||!time||!location||location.length>180||!Object.prototype.hasOwnProperty.call(SERVICES,service))return res.status(400).json({success:false,error:"Please complete all required details and choose a listed massage service."});
   const chosen=new Date(date+"T00:00:00Z");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(chosen.getTime())||chosen.toISOString().slice(0,10)!==date||date<new Date().toISOString().slice(0,10))return res.status(400).json({success:false,error:"Please choose a valid date that is not in the past."});
   const standardTotal=SERVICES[service],regularTotal=therapist==="Pizzy"?Math.round(standardTotal*1.5):standardTotal,nowLagos=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),promoActive=nowLagos>="2026-12-19"&&nowLagos<="2027-01-05",discountPercent=promoActive?15:0,total=promoActive?Math.round(regularTotal*.85):regularTotal,discountAmount=regularTotal-total,deposit=Math.ceil(total*DEPOSIT_PERCENT/100);
@@ -41,5 +42,5 @@ async function sendBookingNotification(item){
   if(!response.ok||!result.status||!result.data||!result.data.authorization_url)return res.status(502).json({success:false,error:"Paystack could not start checkout. Please try again or contact us on WhatsApp."});
   if(CONFIG_ID&&TOKEN){const item={reference:result.data.reference,clientName:name,phone,email,therapist,service,date,time,location,notes,regularTotal,discountPercent,discountAmount,total,deposit,paymentMethod:"paystack",status:"awaiting_deposit",createdAt:new Date().toISOString(),adminNote:""};await saveBooking(item);await sendBookingNotification(item);}
   return res.status(200).json({success:true,authorization_url:result.data.authorization_url,reference:result.data.reference,amount_naira:deposit,deposit_percent:DEPOSIT_PERCENT});
- }catch(error){return res.status(400).json({success:false,error:"We could not process this booking request. Please check your details and try again."});}
+ }catch(error){console.error("[initialize-payment]",error);return res.status(500).json({success:false,error:"We could not process this booking request. Please try again or contact us on WhatsApp."});}
 };
