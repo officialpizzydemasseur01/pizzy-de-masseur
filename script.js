@@ -34,8 +34,20 @@ function readableError(value,fallback){if(value instanceof Error&&value.message)
 const payButton=document.getElementById("pay-deposit-button");
 const serviceSelect=appointmentForm&&appointmentForm.querySelector('[name="service"]');
 const therapistSelect=appointmentForm&&appointmentForm.querySelector('[name="therapist"]');
+const secondTherapistField=document.getElementById("second-therapist-field");
+const secondTherapistSelect=appointmentForm&&appointmentForm.querySelector('[name="secondTherapist"]');
+const fourHandsServices=new Set(["4 Hands Erotic Massage","4 Hands Nuru Massage","4 Hands Yoni Massage","4 Hands Lingam Massage","4 Hands Swedish Massage","4 Hands Deep-Tissue Massage"]);
+function isFourHandsService(service){return fourHandsServices.has(service);}
+function updateFourHandsFields(){
+ const active=isFourHandsService((serviceSelect?.value||"").split(" — ₦")[0]);
+ if(secondTherapistField)secondTherapistField.hidden=!active;
+ if(secondTherapistSelect){secondTherapistSelect.required=active;if(!active)secondTherapistSelect.value="";}
+ if(therapistSelect&&secondTherapistSelect){[...secondTherapistSelect.options].forEach(o=>{o.disabled=!!o.value&&o.value===therapistSelect.value;});[...therapistSelect.options].forEach(o=>{o.disabled=!!o.value&&o.value===secondTherapistSelect.value;});}
+}
+function selectedTherapistNames(){const names=[therapistSelect?.value||""];if(isFourHandsService((serviceSelect?.value||"").split(" — ₦")[0]))names.push(secondTherapistSelect?.value||"");return names.filter(Boolean);}
+
 const STANDARD_PRICES=SERVICE_PRICES;
-const HOLIDAY_DISCOUNT=0.15;function holidayPromoActive(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return parts>="2026-12-19"&&parts<="2027-01-05";}function selectedServicePrice(service){const base=STANDARD_PRICES[service];if(!base)return 0;const regular=therapistSelect&&therapistSelect.value==="Pizzy"?Math.round(base*1.5):base;return holidayPromoActive()?Math.round(regular*(1-HOLIDAY_DISCOUNT)):regular;}function selectedRegularPrice(service){const base=STANDARD_PRICES[service];return base?(therapistSelect&&therapistSelect.value==="Pizzy"?Math.round(base*1.5):base):0;}
+const HOLIDAY_DISCOUNT=0.15;function holidayPromoActive(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return parts>="2026-12-19"&&parts<="2027-01-05";}function selectedServicePrice(service){const base=STANDARD_PRICES[service];if(!base)return 0;const regular=selectedTherapistNames().includes("Pizzy")?Math.round(base*1.5):base;return holidayPromoActive()?Math.round(regular*(1-HOLIDAY_DISCOUNT)):regular;}function selectedRegularPrice(service){const base=STANDARD_PRICES[service];return base?(selectedTherapistNames().includes("Pizzy")?Math.round(base*1.5):base):0;}
 function updateServiceOptionPrices(){if(!serviceSelect)return;[...serviceSelect.options].forEach(option=>{const service=(option.value||"").split(" — ₦")[0];const base=STANDARD_PRICES[service];if(!base)return;const price=selectedServicePrice(service);option.textContent=service+" — "+naira(price);option.value=service+" — ₦"+price.toLocaleString("en-NG");});}
 const naira=value=>"₦"+Number(value).toLocaleString("en-NG");
 function updateDepositPreview(){
@@ -60,8 +72,10 @@ function updatePaymentMethod(){
 paymentChoices.forEach(choice=>choice.addEventListener("change",updatePaymentMethod));
 updatePaymentMethod();
 
-if(serviceSelect)serviceSelect.addEventListener("change",updateDepositPreview);
-if(therapistSelect)therapistSelect.addEventListener("change",()=>{updateServiceOptionPrices();updateDepositPreview();});
+if(serviceSelect)serviceSelect.addEventListener("change",()=>{updateFourHandsFields();updateServiceOptionPrices();updateDepositPreview();});
+if(therapistSelect)therapistSelect.addEventListener("change",()=>{updateFourHandsFields();updateServiceOptionPrices();updateDepositPreview();});
+if(secondTherapistSelect)secondTherapistSelect.addEventListener("change",()=>{updateFourHandsFields();updateServiceOptionPrices();updateDepositPreview();});
+updateFourHandsFields();
 updateServiceOptionPrices();
 updateDepositPreview();
 if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
@@ -72,9 +86,9 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
   const values=new FormData(appointmentForm);
   const service=(values.get("service")||"").split(" — ₦")[0];
   const total=selectedServicePrice(service),regular=selectedRegularPrice(service),deposit=total?Math.ceil(total*.30):0;
-  const messageParts=["Hello Pizzy De Masseur, I have made / would like to confirm a bank transfer for my booking deposit.","Name: "+values.get("clientName"),"Therapist: "+values.get("therapist"),"Service: "+service,"Regular price: "+naira(regular),"Holiday discount: 15%","Discounted service total: "+naira(total),"Deposit: "+naira(deposit),"Preferred date: "+values.get("date"),"Preferred time: "+values.get("time"),"Location: "+values.get("location"),"Please find my transfer receipt attached.","Account: Pizzy De Masseur, Moniepoint MFB, 8095217988."];
+  const messageParts=["Hello Pizzy De Masseur, I have made / would like to confirm a bank transfer for my booking deposit.","Name: "+values.get("clientName"),"Therapists: "+[values.get("therapist"),values.get("secondTherapist")].filter(Boolean).join(" + "),"Service: "+service,"Regular price: "+naira(regular),"Holiday discount: 15%","Discounted service total: "+naira(total),"Deposit: "+naira(deposit),"Preferred date: "+values.get("date"),"Preferred time: "+values.get("time"),"Location: "+values.get("location"),"Please find my transfer receipt attached.","Account: Pizzy De Masseur, Moniepoint MFB, 8095217988."];
   try{
-   const response=await fetch("/api/create-booking",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({clientName:values.get("clientName"),phone:values.get("phone"),email:values.get("email"),therapist:values.get("therapist"),service,date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes")})});
+   const response=await fetch("/api/create-booking",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({clientName:values.get("clientName"),phone:values.get("phone"),email:values.get("email"),therapist:values.get("therapist"),secondTherapist:values.get("secondTherapist"),service,date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes")})});
    const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"We couldn't save this booking.");
    messageParts.push("Booking reference: "+result.reference,"Deposit to verify: "+naira(result.amount));
    window.location.assign("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(messageParts.join("\n")));
@@ -84,7 +98,7 @@ if(appointmentForm)appointmentForm.addEventListener("submit",async event=>{
  if(paymentError){paymentError.hidden=true;paymentError.textContent="";}
  if(payButton){payButton.disabled=true;payButton.textContent="Connecting to secure checkout…";}
  const values=new FormData(appointmentForm);
- const payload={clientName:values.get("clientName"),phone:values.get("phone"),email:values.get("email"),service:(values.get("service")||"").split(" — ₦")[0],date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes"),therapist:values.get("therapist")};
+ const payload={clientName:values.get("clientName"),phone:values.get("phone"),email:values.get("email"),service:(values.get("service")||"").split(" — ₦")[0],date:values.get("date"),time:values.get("time"),location:values.get("location"),notes:values.get("notes"),therapist:values.get("therapist"),secondTherapist:values.get("secondTherapist")};
  try{
   const response=await fetch("/api/initialize-payment",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
   const result=await response.json();
