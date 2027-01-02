@@ -215,3 +215,19 @@ a,button,input,select,textarea{-webkit-tap-highlight-color:transparent}
 .therapist-filter-status{margin:12px 0 0;color:#76636a;font:10px var(--sans)}
 .therapist-card[hidden]{display:none!important}
 @media(max-width:600px){.therapist-tools{width:100%;padding:17px 14px;margin-bottom:22px}.therapist-filter-list{gap:6px}.therapist-filter{padding:9px 10px;font-size:7px}.therapist-search-label input{font-size:16px;min-height:48px}}
+
+
+/* Customer confidence — transparent booking and review expectations */
+.booking-next-steps{margin:18px 0;padding:18px 19px;background:#f7f1ec;border:1px solid #e4d3c7;color:#32111f}
+.booking-next-eyebrow{margin:0 0 7px;color:#8c6a3b;font-size:8px;font-weight:700;letter-spacing:1.5px}
+.booking-next-steps h3{margin:0 0 13px;color:#4b1026;font:26px var(--serif)}
+.booking-next-steps ol{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.booking-next-steps li{display:flex;gap:11px;align-items:flex-start}
+.booking-next-steps li>span{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#4b1026;color:#e0bd80;font:13px var(--serif)}
+.booking-next-steps li strong,.booking-next-steps li small{display:block}
+.booking-next-steps li strong{font-size:10px;color:#32111f}
+.booking-next-steps li small{margin-top:3px;color:#74636a;font-size:9px;line-height:1.6}
+.booking-privacy-note{margin:14px 0 0;padding-top:11px;border-top:1px solid #e5d8ce;color:#78666c;font-size:9px;line-height:1.65}
+.review-integrity-note{max-width:760px;margin:0 auto 24px;padding:15px 18px;border-left:3px solid #b68a4b;background:#f7f1ec;color:#67565c;font-size:11px;line-height:1.7;text-align:left}
+.review-integrity-note strong{color:#4b1026}
+@media(max-width:600px){.booking-next-steps{padding:15px 13px}.booking-next-steps h3{font-size:23px}.booking-next-steps li small{font-size:10px}.review-integrity-note{font-size:10px}}
