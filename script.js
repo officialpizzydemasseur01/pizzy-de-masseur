@@ -10,6 +10,8 @@ window.addEventListener('scroll',updateHeader,{passive:true});updateHeader();
 menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuButton.classList.toggle('open',open);menuButton.setAttribute('aria-expanded',String(open));});
 drop.querySelector(':scope > a').addEventListener('click',e=>{if(window.matchMedia('(max-width:760px)').matches){e.preventDefault();drop.classList.toggle('expanded')}});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(!a.parentElement.classList.contains('nav-drop')){nav.classList.remove('open');menuButton.classList.remove('open');menuButton.setAttribute('aria-expanded','false')}}));
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('open')){nav.classList.remove('open');menuButton.classList.remove('open');menuButton.setAttribute('aria-expanded','false');menuButton.focus();}});
+
 // Cinematic hero video transitions: each supplied clip fades into the next.
 const heroVideos=[...document.querySelectorAll('.hero-video')];let active=0;let transitionTimer;
 function playHero(index){heroVideos.forEach((v,i)=>{v.classList.toggle('active',i===index);if(i!==index){v.pause();}});active=index;const current=heroVideos[active];current.currentTime=0;const p=current.play();if(p&&p.catch)p.catch(()=>{});}
