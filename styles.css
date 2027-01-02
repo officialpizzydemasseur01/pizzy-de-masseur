@@ -131,3 +131,76 @@
 .google-review-attribution{display:inline-block;margin-top:12px;font:700 10px var(--sans);letter-spacing:.5px;color:var(--wine);text-decoration:underline;text-underline-offset:3px}
 .google-review-source{grid-column:1/-1;text-align:center;color:var(--muted);font-size:10px}
 @media(max-width:760px){.google-reviews-panel{grid-template-columns:1fr}.google-review-summary{grid-column:1}}
+
+
+/* Phase 1 — luxury burgundy and gold refinement */
+:root{--gold:#d2b178;--burgundy:#65152f;--wine:#3b0b1d;--red:#8f2443;--paper:#fffdfa;--cream:#f4eee9}
+body{background:var(--paper);color:#2b1a20}
+.topline{background:#10040a;color:#d8c8cc}
+.header{background:linear-gradient(180deg,rgba(20,4,11,.88),rgba(20,4,11,.22))}
+.header.scrolled{background:rgba(24,6,15,.97);border-bottom:1px solid #d2b17855}
+.navigation{gap:clamp(12px,1.45vw,24px)}
+.navigation>a,.nav-drop>a{font-size:10px}
+.nav-cta{background:linear-gradient(135deg,#6d1733,#3b0b1d);box-shadow:0 5px 18px #0003}
+.hero{min-height:720px;background:#1b0710}
+.hero-wash{background:linear-gradient(90deg,rgba(18,3,10,.92) 0%,rgba(48,7,24,.78) 48%,rgba(18,3,10,.34) 100%),linear-gradient(0deg,rgba(12,3,7,.55),transparent 58%)}
+.hero-inner{max-width:700px}
+.hero h1{font-size:clamp(62px,7.3vw,104px);text-shadow:0 4px 25px #0003}
+.hero-sub{max-width:510px;font-size:14px;color:#f0e6e9}
+.hero-highlights{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.hero-highlights span{border:1px solid #d2b17875;background:#21091480;padding:7px 11px;color:#f4e9ec;font-size:8px;letter-spacing:1px;text-transform:uppercase}
+.btn-primary{background:linear-gradient(135deg,#8e2444,#5c102b);border-color:var(--gold);box-shadow:0 8px 24px #17040d30}
+.btn-primary:hover{background:#a12d50}
+.qualities{background:linear-gradient(110deg,#210914,#421025 55%,#210914);border-top:1px solid #d2b17855;border-bottom:1px solid #d2b17855}
+.section-head h2,.about h2,.concierge h2{letter-spacing:-.8px}
+.section-head .eyebrow{letter-spacing:2.4px}
+.about-photo>img,.concierge-visual img{box-shadow:18px 18px 0 #65152f12}
+.photo-tag{box-shadow:0 12px 35px #1c071133}
+.therapist-card,.experience-card,.standard-card,.review-card{box-shadow:0 10px 30px rgba(48,12,27,.055);border-color:#e6d8cf}
+.therapist-card{transition:transform .28s ease,box-shadow .28s ease}
+.therapist-card:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(48,12,27,.12)}
+.booking{background:#1b0710}
+.booking-bg{background:linear-gradient(110deg,rgba(25,5,14,.96),rgba(66,13,35,.88)),url('assets/posters/05.jpg') center 42%/cover}
+.booking-form{border:1px solid #d2b178;background:#fffdfa;box-shadow:0 22px 65px #09020755}
+.booking-form-heading{padding-bottom:14px;border-bottom:1px solid #eadfd7}
+.booking-step-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 23px}
+.booking-step-nav a{display:flex;align-items:center;gap:8px;padding:10px 9px;background:#f6f0eb;border:1px solid #e8ddd4;color:var(--wine);font-size:9px;font-weight:700}
+.booking-step-nav a span{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:var(--wine);color:var(--gold);font:14px var(--serif)}
+.booking-stage-label{scroll-margin-top:95px;padding:12px 0 9px;border-bottom:1px solid #eadfd7}
+.booking-fields input:focus,.booking-fields select:focus,.booking-fields textarea:focus{outline:2px solid #b58a45;outline-offset:1px;border-color:#8f642f}
+.booking-fields input,.booking-fields select,.booking-fields textarea{min-height:46px}
+.booking-submit{min-height:50px;justify-content:center;width:100%;border-radius:2px}
+:focus-visible{outline:2px solid #d2b178;outline-offset:3px}
+a,button,input,select,textarea{-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+ .header{background:linear-gradient(180deg,rgba(20,4,11,.94),rgba(20,4,11,.55))}
+ .navigation{max-height:calc(100svh - 105px);overflow-y:auto;overscroll-behavior:contain}
+ .hero{height:auto;min-height:760px;height:90svh;max-height:920px}
+ .hero-inner{top:47%;left:6%;right:6%;transform:translateY(-35%);padding-top:38px}
+ .hero h1{font-size:clamp(54px,12.5vw,78px);line-height:.98}
+ .hero-sub{font-size:12px;line-height:1.85}
+ .hero-highlights{gap:6px;margin-top:17px}
+ .hero-highlights span{font-size:7px;padding:6px 8px;letter-spacing:.65px}
+ .hero-actions{margin-top:24px}
+ .hero-caption{margin-top:32px}
+ .section{padding-top:68px;padding-bottom:68px}
+ .booking{padding:76px 5%}
+ .booking-content{width:100%}
+ .booking-form{padding:18px 15px;margin-top:25px}
+ .booking-step-nav{gap:5px}
+ .booking-step-nav a{flex-direction:column;align-items:flex-start;gap:5px;padding:9px 7px;font-size:8px}
+ .booking-fields{gap:12px}
+ .booking-fields input,.booking-fields select,.booking-fields textarea{font-size:16px;min-height:48px}
+ .booking-submit{font-size:9px}
+ .whatsapp-float{right:15px;bottom:15px;width:48px;height:48px}
+}
+@media(max-width:390px){
+ .hero{min-height:720px}
+ .hero-inner{top:45%}
+ .hero h1{font-size:53px}
+ .booking-step-nav a{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .therapist-card{transition:none}
+ .hero-video{display:none}
+}
